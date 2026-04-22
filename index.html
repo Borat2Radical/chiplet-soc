@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainable AI SoC - Interactive Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="circuit-grid"></div>
+
+    <main class="container">
+        <header class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Sustainable Chiplet-Based AI SoC</h1>
+                <p>Explainable Hardware Acceleration for Edge Intelligence</p>
+            </div>
+            <a href="workloads.html" target="_blank" class="btn-primary"
+                style="text-decoration: none; font-size: 0.9rem; padding: 0.6rem 1rem;">View Workload Documentation</a>
+        </header>
+
+        <div class="main-layout">
+            <!-- Chip Visualization -->
+            <section class="panel vis-panel">
+                <div class="vis-header">
+                    <h2>System Architecture</h2>
+                    <span class="badge">Interactive</span>
+                </div>
+                <div class="chip-container">
+                    <svg id="chip-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)"
+                                    stroke-width="1" />
+                            </pattern>
+                        </defs>
+                        <style>
+                            .sub-block rect {
+                                fill: rgba(0, 0, 0, 0.4);
+                                stroke-width: 1;
+                                transition: fill 0.2s;
+                            }
+
+                            .sub-block:hover rect {
+                                fill: rgba(255, 255, 255, 0.2);
+                                stroke: #fff;
+                                cursor: pointer;
+                            }
+
+                            .sub-text {
+                                font-family: 'JetBrains Mono', monospace;
+                                font-size: 10px;
+                                fill: #cbd5e1;
+                                text-anchor: middle;
+                                pointer-events: none;
+                            }
+
+                            .main-label {
+                                font-family: sans-serif;
+                                font-weight: bold;
+                                font-size: 11px;
+                                fill: rgba(255, 255, 255, 0.4);
+                                pointer-events: none;
+                            }
+
+                            .chip-region {
+                                cursor: pointer;
+                            }
+
+                            .chip-region:hover>rect {
+                                filter: brightness(1.2);
+                            }
+                        </style>
+                        <!-- Background -->
+                        <rect width="400" height="400" fill="#020617" rx="12" />
+                        <rect width="400" height="400" fill="url(#grid)" rx="12" />
+                        <rect width="380" height="380" x="10" y="10" fill="none" stroke="#1e293b" stroke-width="2"
+                            rx="8" />
+
+                        <!-- Interconnect Lines -->
+                        <path d="M 105 150 L 105 170" fill="none" stroke="#64748b" stroke-width="2" />
+                        <path d="M 295 150 L 295 170" fill="none" stroke="#64748b" stroke-width="2" />
+                        <path d="M 120 230 L 120 250" fill="none" stroke="#64748b" stroke-width="2" />
+                        <path d="M 300 230 L 300 250" fill="none" stroke="#64748b" stroke-width="2" />
+
+                        <!-- CPU -->
+                        <g class="chip-region" data-id="cpu">
+                            <rect x="30" y="30" width="150" height="120" rx="6" fill="rgba(59, 130, 246, 0.15)"
+                                stroke="#3b82f6" stroke-width="2" />
+                            <text x="105" y="45" class="main-label">RISC-V CORE COMPLEX</text>
+                            <g class="sub-block" data-id="fetch">
+                                <rect x="40" y="55" width="45" height="25" stroke="#3b82f6" /><text x="62.5" y="71"
+                                    class="sub-text">Fetch</text>
+                            </g>
+                            <g class="sub-block" data-id="alu">
+                                <rect x="95" y="55" width="75" height="25" stroke="#3b82f6" /><text x="132.5" y="71"
+                                    class="sub-text">Int ALU</text>
+                            </g>
+                            <g class="sub-block" data-id="l1i">
+                                <rect x="40" y="85" width="45" height="25" stroke="#3b82f6" /><text x="62.5" y="101"
+                                    class="sub-text">L1-I</text>
+                            </g>
+                            <g class="sub-block" data-id="l1d">
+                                <rect x="95" y="85" width="75" height="25" stroke="#3b82f6" /><text x="132.5" y="101"
+                                    class="sub-text">L1-D Cache</text>
+                            </g>
+                            <g class="sub-block" data-id="fpu">
+                                <rect x="40" y="115" width="130" height="25" stroke="#3b82f6" /><text x="105" y="131"
+                                    class="sub-text">Floating Point Unit</text>
+                            </g>
+                        </g>
+
+                        <!-- Memory -->
+                        <g class="chip-region" data-id="sram">
+                            <rect x="220" y="30" width="150" height="120" rx="6" fill="rgba(16, 185, 129, 0.15)"
+                                stroke="#10b981" stroke-width="2" />
+                            <text x="295" y="45" class="main-label">MEMORY SUBSYSTEM</text>
+                            <g class="sub-block" data-id="memctrl">
+                                <rect x="230" y="55" width="60" height="20" stroke="#10b981" /><text x="260" y="68"
+                                    class="sub-text">Mem Ctrl</text>
+                            </g>
+                            <g class="sub-block" data-id="dma">
+                                <rect x="300" y="55" width="60" height="20" stroke="#10b981" /><text x="330" y="68"
+                                    class="sub-text">DMA Engine</text>
+                            </g>
+                            <g class="sub-block" data-id="b0">
+                                <rect x="230" y="80" width="25" height="60" stroke="#10b981" /><text x="242.5" y="113"
+                                    class="sub-text">B0</text>
+                            </g>
+                            <g class="sub-block" data-id="b1">
+                                <rect x="265" y="80" width="25" height="60" stroke="#10b981" /><text x="277.5" y="113"
+                                    class="sub-text">B1</text>
+                            </g>
+                            <g class="sub-block" data-id="b2">
+                                <rect x="300" y="80" width="25" height="60" stroke="#10b981" /><text x="312.5" y="113"
+                                    class="sub-text">B2</text>
+                            </g>
+                            <g class="sub-block" data-id="b3">
+                                <rect x="335" y="80" width="25" height="60" stroke="#10b981" /><text x="347.5" y="113"
+                                    class="sub-text">B3</text>
+                            </g>
+                        </g>
+
+                        <!-- NoC -->
+                        <g class="chip-region" data-id="noc">
+                            <rect x="30" y="170" width="340" height="60" rx="6" fill="rgba(100, 116, 139, 0.3)"
+                                stroke="#94a3b8" stroke-width="2" />
+                            <text x="200" y="185" class="main-label">NoC INTERCONNECT</text>
+                            <g class="sub-block" data-id="router">
+                                <rect x="40" y="195" width="90" height="25" stroke="#94a3b8" /><text x="85" y="211"
+                                    class="sub-text">X-Bar Router</text>
+                            </g>
+                            <g class="sub-block" data-id="arbiter">
+                                <rect x="155" y="195" width="90" height="25" stroke="#94a3b8" /><text x="200" y="211"
+                                    class="sub-text">QoS Arbiter</text>
+                            </g>
+                            <g class="sub-block" data-id="link">
+                                <rect x="270" y="195" width="90" height="25" stroke="#94a3b8" /><text x="315" y="211"
+                                    class="sub-text">LCI Link PHY</text>
+                            </g>
+                        </g>
+
+                        <!-- GPU -->
+                        <g class="chip-region" data-id="gpu">
+                            <rect x="30" y="250" width="180" height="120" rx="6" fill="rgba(168, 85, 247, 0.15)"
+                                stroke="#a855f7" stroke-width="2" />
+                            <text x="120" y="265" class="main-label">AI ACCELERATOR</text>
+                            <g class="sub-block" data-id="mac">
+                                <rect x="40" y="275" width="70" height="55" stroke="#a855f7" /><text x="75" y="305"
+                                    class="sub-text">Systolic MAC</text>
+                            </g>
+                            <g class="sub-block" data-id="simd">
+                                <rect x="120" y="275" width="80" height="25" stroke="#a855f7" /><text x="160" y="291"
+                                    class="sub-text">Vector SIMD</text>
+                            </g>
+                            <g class="sub-block" data-id="sfu">
+                                <rect x="120" y="305" width="80" height="25" stroke="#a855f7" /><text x="160" y="321"
+                                    class="sub-text">SFU (Act)</text>
+                            </g>
+                            <g class="sub-block" data-id="buf">
+                                <rect x="40" y="335" width="160" height="25" stroke="#a855f7" /><text x="120" y="351"
+                                    class="sub-text">Accumulator Buffer</text>
+                            </g>
+                        </g>
+
+                        <!-- XAI -->
+                        <g class="chip-region" data-id="xai">
+                            <rect x="230" y="250" width="140" height="120" rx="6" fill="rgba(14, 165, 233, 0.15)"
+                                stroke="#0ea5e9" stroke-width="2" />
+                            <text x="300" y="265" class="main-label">XAI &amp; POWER</text>
+                            <g class="sub-block" data-id="grad">
+                                <rect x="240" y="275" width="55" height="40" stroke="#0ea5e9" /><text x="267.5" y="298"
+                                    class="sub-text">Grad Log</text>
+                            </g>
+                            <g class="sub-block" data-id="attn">
+                                <rect x="305" y="275" width="55" height="40" stroke="#0ea5e9" /><text x="332.5" y="298"
+                                    class="sub-text">Attn Map</text>
+                            </g>
+                            <g class="sub-block" data-id="pmu">
+                                <rect x="240" y="325" width="55" height="35" stroke="#0ea5e9" /><text x="267.5" y="345"
+                                    class="sub-text">PMU (DVFS)</text>
+                            </g>
+                            <g class="sub-block" data-id="pll">
+                                <rect x="305" y="325" width="55" height="35" stroke="#0ea5e9" /><text x="332.5" y="345"
+                                    class="sub-text">Clock/PLL</text>
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- Side Panel info -->
+                    <div class="info-panel" id="infoPanel">
+                        <h3 id="infoTitle">Select a component</h3>
+                        <p id="infoDesc" class="text-sm">Hover or click on the chip diagram to view detailed
+                            specifications and functionality.</p>
+                        <div class="specs" id="infoSpecs"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Roofline Model -->
+            <section class="panel roofline-panel">
+                <h2>Roofline Model</h2>
+                <canvas id="rooflineCanvas" width="350" height="200"
+                    style="background:#020617; border-radius:8px; border:1px solid #1e293b; width:100%; margin-top:0.5rem;"></canvas>
+                <div class="text-sm" style="text-align:center; margin-top:0.5rem; color:#94a3b8;">Operational Intensity
+                    (FLOPs/Byte) vs Performance</div>
+            </section>
+
+            <!-- Architecture Configuration Panel -->
+            <section class="panel arch-panel">
+                <h2>Architecture Parameters</h2>
+                <div class="controls-grid" style="grid-template-columns: 1fr;">
+                    <div class="input-group">
+                        <label>CPU Clock Speed: <span id="valCpuFreq" class="text-blue">1.8 GHz</span></label>
+                        <input type="range" id="cpuFreq" min="0.5" max="5.0" step="0.1" value="1.8"
+                            oninput="document.getElementById('valCpuFreq').innerText = this.value + ' GHz'">
+                    </div>
+                    <div class="input-group">
+                        <label>AI Accel Clock: <span id="valGpuFreq" class="text-purple">1.2 GHz</span></label>
+                        <input type="range" id="gpuFreq" min="0.2" max="3.0" step="0.1" value="1.2"
+                            oninput="document.getElementById('valGpuFreq').innerText = this.value + ' GHz'">
+                    </div>
+                    <div class="input-group">
+                        <label>SRAM Capacity: <span id="valSram" class="text-green">4 MB</span></label>
+                        <input type="range" id="sramCap" min="1" max="64" step="1" value="4"
+                            oninput="document.getElementById('valSram').innerText = this.value + ' MB'">
+                    </div>
+                    <div class="input-group">
+                        <label>NoC Bandwidth: <span id="valNoc" class="text-accent">128 GB/s</span></label>
+                        <input type="range" id="nocBw" min="32" max="1024" step="32" value="128"
+                            oninput="document.getElementById('valNoc').innerText = this.value + ' GB/s'">
+                    </div>
+                    <div class="input-group">
+                        <label>SRAM Ports</label>
+                        <select id="sramPorts">
+                            <option value="1">1 Port (Standard)</option>
+                            <option value="2" selected>2 Ports (Dual-Ported)</option>
+                            <option value="4">4 Ports (Quad-Ported)</option>
+                            <option value="8">8 Ports (Ultra-Wide Banked)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>L1/L2 Cache Hit Rate: <span id="valCache" class="text-main">90%</span></label>
+                        <input type="range" id="cacheHit" min="0" max="100" step="1" value="90"
+                            oninput="document.getElementById('valCache').innerText = this.value + '%'">
+                    </div>
+                    <div class="input-group">
+                        <label>Compute Cores (Multi-Core)</label>
+                        <select id="computeCores">
+                            <option value="1" selected>1 Core (Single-Threaded)</option>
+                            <option value="2">2 Cores (Dual-Core)</option>
+                            <option value="4">4 Cores (Quad-Core)</option>
+                            <option value="8">8 Cores (Octa-Core)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Compute Precision</label>
+                        <select id="precisionMode">
+                            <option value="INT8" selected>INT8 (8-bit Integer)</option>
+                            <option value="FP16">FP16 (Half Precision)</option>
+                            <option value="FP32">FP32 (Single Precision)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Test Controls -->
+            <section class="panel control-panel">
+                <h2>GPU Performance Testing</h2>
+                <div class="controls-grid">
+                    <div class="input-group">
+                        <label>Power Profile (DVFS Mode)</label>
+                        <select id="dvfsMode">
+                            <option value="balanced" selected>Balanced Mode</option>
+                            <option value="performance">High Performance (Max Clocks)</option>
+                            <option value="low_power">Low Power (Underclocked)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>NoC QoS Priority</label>
+                        <select id="qosPriority">
+                            <option value="normal" selected>Normal Traffic</option>
+                            <option value="high">High Priority (Bypass Queue)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Fault Injection (Reliability)</label>
+                        <select id="faultInjection">
+                            <option value="none" selected>None (Clean Run)</option>
+                            <option value="soft_error">Soft Error (Bit Flip)</option>
+                            <option value="mem_corrupt">Memory Corruption</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="workload">Workload Type</label>
+                        <select id="workload">
+                            <optgroup label="Basic Arithmetic">
+                                <option value="vec_add">Vector Addition (Element-wise)</option>
+                                <option value="vec_sub">Vector Subtraction (Element-wise)</option>
+                                <option value="vec_mul">Vector Multiplication (Element-wise)</option>
+                                <option value="vec_div">Vector Division (Element-wise)</option>
+                            </optgroup>
+                            <optgroup label="Linear Algebra">
+                                <option value="dot_prod" selected>Dot Product (MAC Accumulation)</option>
+                                <option value="matmul">Matrix Multiplication (N x N)</option>
+                                <option value="matvec">Matrix-Vector Multiplication</option>
+                                <option value="reduction">Reduction (Summation Array)</option>
+                                <option value="prefix_sum">Prefix Sum (Scan Operation)</option>
+                            </optgroup>
+                            <optgroup label="Neural Network / AI">
+                                <option value="relu">ReLU Activation</option>
+                                <option value="sigmoid">Sigmoid Activation</option>
+                                <option value="tanh">Tanh Activation</option>
+                                <option value="softmax">Softmax Layer</option>
+                                <option value="batchnorm">Batch Normalization</option>
+                                <option value="conv1d">1D Convolution (Filter=3)</option>
+                                <option value="maxpool1d">Max Pooling 1D</option>
+                                <option value="vec_norm">L2 Vector Normalization</option>
+                            </optgroup>
+                            <optgroup label="Logic & Stress">
+                                <option value="bitwise">Bitwise Parallel Logic (AND/OR)</option>
+                                <option value="crypto_hash">Cryptographic Hashing (Simplified)</option>
+                                <option value="stress">Stress Test (Extreme Load)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="vecSize">Problem Size (N)</label>
+                        <input type="number" id="vecSize" value="1024" min="1" max="1000000">
+                    </div>
+                    <div class="input-group">
+                        <label for="iterations">Op Iterations</label>
+                        <input type="number" id="iterations" value="1" min="1" max="1000">
+                    </div>
+                    <div class="input-group">
+                        <label for="simdLanes">SIMD Lane Count</label>
+                        <select id="simdLanes">
+                            <option value="4">4 Lanes</option>
+                            <option value="8">8 Lanes</option>
+                            <option value="16" selected>16 Lanes (Standard)</option>
+                            <option value="32">32 Lanes (Wide)</option>
+                            <option value="64">64 Lanes (Ultra-Wide)</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="grid-column: span 2;">
+                        <label for="customData">Custom Data Values (Optional, comma-separated)</label>
+                        <input type="text" id="customData" placeholder="e.g. 10, 20, 30, 40 (Overrides Problem Size)">
+                    </div>
+                </div>
+                <button id="runSimBtn" class="btn-primary">Initialize Execution Pipeline</button>
+            </section>
+
+            <!-- System Diagnostics -->
+            <section class="panel analysis-panel">
+                <h2>System Diagnostics</h2>
+                <div class="bottleneck-status" id="botStatus">Waiting for execution...</div>
+                <div class="rec-list" id="recList"
+                    style="margin-top:0.5rem; font-size:0.85rem; color:#a7f3d0; padding-left: 1rem;">
+                    <li class="text-sm">Run a workload to generate optimization recommendations.</li>
+                </div>
+            </section>
+        </div>
+
+        <div class="results-layout">
+            <!-- Execution Log -->
+            <section class="panel log-panel">
+                <h2>Hardware Execution Log</h2>
+                <div class="terminal" id="termLog">
+                    <div class="term-line">System Ready. Awaiting workload execution...</div>
+                </div>
+            </section>
+
+            <!-- Metrics -->
+            <section class="panel metrics-panel">
+                <h2>Performance Analytics</h2>
+
+                <div class="gauges-container"
+                    style="display: flex; justify-content: space-around; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 1rem;">
+                    <!-- CPU Speedometer -->
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <svg viewBox="0 0 100 60" width="140" height="84">
+                            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,0.05)"
+                                stroke-width="10" stroke-linecap="round" />
+                            <path id="cpuGaugeVal" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#3b82f6"
+                                stroke-width="10" stroke-linecap="round" stroke-dasharray="125.6"
+                                stroke-dashoffset="125.6"
+                                style="transition: stroke-dashoffset 0.5s ease-out, stroke 0.3s;" />
+                            <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold"
+                                font-family="JetBrains Mono" id="cpuGaugeText">0.0</text>
+                            <text x="50" y="52" text-anchor="middle" fill="#94a3b8" font-size="8">GHz</text>
+                        </svg>
+                        <div class="metric-label" style="margin-top: 0.25rem; color: #60a5fa; font-size:0.75rem;">CPU
+                            Core Clock</div>
+                    </div>
+                    <!-- GPU Speedometer -->
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <svg viewBox="0 0 100 60" width="140" height="84">
+                            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,0.05)"
+                                stroke-width="10" stroke-linecap="round" />
+                            <path id="gpuGaugeVal" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#c084fc"
+                                stroke-width="10" stroke-linecap="round" stroke-dasharray="125.6"
+                                stroke-dashoffset="125.6"
+                                style="transition: stroke-dashoffset 0.5s ease-out, stroke 0.3s;" />
+                            <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold"
+                                font-family="JetBrains Mono" id="gpuGaugeText">0.0</text>
+                            <text x="50" y="52" text-anchor="middle" fill="#94a3b8" font-size="8">GHz</text>
+                        </svg>
+                        <div class="metric-label" style="margin-top: 0.25rem; color: #c084fc; font-size:0.75rem;">SIMD
+                            Core Clock</div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">CPU Cycles</div>
+                        <div class="metric-val text-blue" id="mCpu">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">GPU Compute</div>
+                        <div class="metric-val text-purple" id="mGpu">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Memory Overhead</div>
+                        <div class="metric-val text-green" id="mMem">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">CPU Time (µs)</div>
+                        <div class="metric-val text-blue" id="mCpuTime">0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">GPU Time (µs)</div>
+                        <div class="metric-val text-purple" id="mGpuTime">0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Real Time Speedup</div>
+                        <div class="metric-val text-accent" id="mSpeedup">1.00x</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Total Energy (µJ)</div>
+                        <div class="metric-val text-accent" id="mEnergy">0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">System Power (W)</div>
+                        <div class="metric-val text-accent" id="mPower">0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Core Temp (°C)</div>
+                        <div class="metric-val text-accent" id="mTemp" style="color: #fca5a5;">35.0</div>
+                    </div>
+                    <div class="metric-card util-card" style="grid-column: span 3;">
+                        <div class="metric-label">Compute Unit Utilization</div>
+                        <div class="metric-val text-blue" id="mUtil">0.0%</div>
+                        <div class="util-bar-bg">
+                            <div class="util-bar-fill" id="utilBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quad Performance Graphs -->
+                <div class="quad-graphs"
+                    style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.5rem;">
+                    <div class="q-graph">
+                        <canvas id="graphCpuGpu" width="200" height="140"
+                            style="width:100%; background:#020617; border-radius:6px;"></canvas>
+                    </div>
+                    <div class="q-graph">
+                        <canvas id="graphMemBreakdown" width="200" height="140"
+                            style="width:100%; background:#020617; border-radius:6px;"></canvas>
+                    </div>
+                    <div class="q-graph">
+                        <canvas id="graphSimdUtil" width="200" height="140"
+                            style="width:100%; background:#020617; border-radius:6px;"></canvas>
+                    </div>
+                    <div class="q-graph">
+                        <canvas id="graphPower" width="200" height="140"
+                            style="width:100%; background:#020617; border-radius:6px;"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Interactive Data Flow Pipeline -->
+        <section class="panel pipeline-panel">
+            <h2>Execution Data Flow Pipeline <span class="text-sm" style="font-weight:normal; color:#94a3b8;">(Click
+                    nodes for data details)</span></h2>
+            <div class="pipeline-flow">
+                <div class="pipe-node" id="node-sram-read">
+                    <div class="node-icon">📦</div>
+                    <div class="node-label">SRAM Read</div>
+                </div>
+                <div class="pipe-edge" id="edge-1"></div>
+                <div class="pipe-node" id="node-noc">
+                    <div class="node-icon">🛣️</div>
+                    <div class="node-label">Interconnect</div>
+                </div>
+                <div class="pipe-edge" id="edge-2"></div>
+                <div class="pipe-node" id="node-simd">
+                    <div class="node-icon">⚙️</div>
+                    <div class="node-label">SIMD Compute</div>
+                </div>
+                <div class="pipe-edge" id="edge-3"></div>
+                <div class="pipe-node" id="node-xai">
+                    <div class="node-icon">🧠</div>
+                    <div class="node-label">Adder / XAI</div>
+                </div>
+                <div class="pipe-edge" id="edge-4"></div>
+                <div class="pipe-node" id="node-sram-write">
+                    <div class="node-icon">💾</div>
+                    <div class="node-label">SRAM Write</div>
+                </div>
+            </div>
+
+            <div class="pipeline-details" id="pipeDetails" style="display: none;">
+                <h4 id="pdTitle">Node Details</h4>
+                <div class="pd-content" id="pdContent"></div>
+            </div>
+        </section>
+
+    </main>
+    <script src="app.js"></script>
+</body>
+
+</html>

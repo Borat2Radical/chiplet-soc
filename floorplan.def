@@ -1,0 +1,26 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN SUSTAINABLE_AI_SOC_TOP ;
+
+UNITS DISTANCE MICRONS 1000 ;
+
+DIEAREA ( 0 0 ) ( 2000000 2000000 ) ;
+
+COMPONENTS 5 ;
+- cpu_inst CPU_CHIPLET_MACRO + PLACED ( 200000 200000 ) N ;
+- shmem_inst SHARED_MEMORY_MACRO + PLACED ( 800000 800000 ) N ;
+- lci_inst INTERCONNECT_LCI_MACRO + PLACED ( 1400000 200000 ) N ;
+- accel_alu VECTOR_ALU_MACRO + PLACED ( 200000 1400000 ) N ;
+- accel_mac MAC_UNIT_MACRO + PLACED ( 800000 1400000 ) N ;
+- xai_inst XAI_UNIT_MACRO + PLACED ( 1400000 1400000 ) N ;
+END COMPONENTS
+
+NETS 4 ;
+- clk ( PIN clk ) ( cpu_inst clk ) ( shmem_inst clk ) ( lci_inst clk ) ( accel_alu clk ) ( accel_mac clk ) ( xai_inst clk ) + ROUTED M3 ( 0 0 ) ( 2000000 2000000 ) ;
+- lci_cmd ( cpu_inst lci_cmd ) ( lci_inst m_cmd ) + ROUTED M4 ( 200000 200000 ) ( 1400000 200000 ) ;
+- shmem_bus_a ( cpu_inst mem_bus ) ( shmem_inst port_a ) + ROUTED M5 ( 200000 200000 ) ( 800000 800000 ) ;
+- shmem_bus_b ( shmem_inst port_b ) ( accel_alu mem_bus ) ( accel_mac mem_bus ) + ROUTED M5 ( 800000 800000 ) ( 800000 1400000 ) ;
+END NETS
+
+END DESIGN

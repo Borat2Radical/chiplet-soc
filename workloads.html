@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workload Algorithms - AI SoC Documentation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .workloads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .workload-card {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+        .workload-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5), 0 0 20px rgba(56, 189, 248, 0.05);
+        }
+        .workload-card h3 {
+            color: #fff;
+            font-size: 1.15rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 0.5rem;
+        }
+        .formula-block {
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            font-family: 'JetBrains Mono', monospace;
+            color: #6ee7b7;
+            font-size: 0.85rem;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+            overflow-x: auto;
+        }
+        .category-badge {
+            align-self: flex-start;
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .desc-text {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .hardware-notes {
+            margin-top: auto;
+            font-size: 0.8rem;
+            color: #a78bfa;
+            background: rgba(139, 92, 246, 0.1);
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+        .mermaid {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#0f172a',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#3b82f6',
+                lineColor: '#94a3b8',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#1e293b'
+            }
+        });
+    </script>
+</head>
+<body>
+    <div class="circuit-grid"></div>
+    <main class="container" style="max-width: 1300px;">
+        <header class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Hardware Workloads Reference</h1>
+                <p>Algorithmic Formulations and Execution Principles for SIMD Acceleration</p>
+            </div>
+            <a href="index.html" class="btn-primary" style="text-decoration: none;">&larr; Back to Simulator</a>
+        </header>
+
+        <div class="mermaid">
+            graph TD
+                A[RISC-V Control Core] -->|Decode & Offload| B(LCI / DMA Engine)
+                B -->|Fetch Vector Data| C[(Shared SRAM Cache)]
+                C -->|NoC Routing| D{SIMD Accelerator Array}
+                D -->|Compute| E[ALU / FMA Lanes]
+                D -->|Special Logic| F[SFU: Exp, InvSqrt]
+                E --> G[Adder Tree / Accumulator]
+                F --> G
+                G -->|XAI Profiling| H[Gradient/Attention Logger]
+                H -->|Write Back| C
+        </div>
+
+        <div class="workloads-grid">
+            <!-- Vector Addition -->
+            <div class="workload-card">
+                <span class="category-badge">Basic Arithmetic</span>
+                <h3>Vector Arithmetic (Add/Sub/Mul)</h3>
+                <div class="formula-block">
+                    C[i] = A[i] ⊕ B[i]<br>
+                    for i = 0 to N-1
+                </div>
+                <div class="desc-text">
+                    Performs element-wise operations on two massive 1D arrays concurrently. Maps perfectly to vector ALUs.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Strongly Memory-Bound. The ALUs finish the computation almost instantly, spending the vast majority of cycles waiting for the NoC and SRAM to deliver the arrays.
+                </div>
+            </div>
+
+            <!-- Dot Product -->
+            <div class="workload-card">
+                <span class="category-badge">Linear Algebra</span>
+                <h3>Dot Product (MAC)</h3>
+                <div class="formula-block">
+                    Result = Σ (A[i] × B[i])<br>
+                    for i = 0 to N-1
+                </div>
+                <div class="desc-text">
+                    The fundamental operation of Neural Networks. Multiplies corresponding elements and accumulates the running sum.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Uses Fused Multiply-Add (FMA) units. Requires an "Adder Tree" mechanism to collapse parallel SIMD lane results into a single scalar value efficiently.
+                </div>
+            </div>
+
+            <!-- Matrix Multiplication -->
+            <div class="workload-card">
+                <span class="category-badge">Linear Algebra</span>
+                <h3>Matrix Multiplication</h3>
+                <div class="formula-block">
+                    C[i][j] = Σ (A[i][k] × B[k][j])<br>
+                    Complexity: O(N³)
+                </div>
+                <div class="desc-text">
+                    Multiplies two 2D matrices. This is the heavy lifter of AI workloads. Every element in the output matrix requires a full dot product calculation of a row and a column.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Extremely Compute-Bound. The SoC utilizes Systolic MAC Arrays with Weight-Stationary dataflow to maximize operational intensity and minimize SRAM reads.
+                </div>
+            </div>
+
+            <!-- Prefix Sum -->
+            <div class="workload-card">
+                <span class="category-badge">Linear Algebra</span>
+                <h3>Prefix Sum (Scan)</h3>
+                <div class="formula-block">
+                    Y[i] = Y[i-1] + X[i]<br>
+                    Y[0] = X[0]
+                </div>
+                <div class="desc-text">
+                    Computes a cumulative running total. While mathematically sequential, it can be parallelized using parallel tree logic (e.g., Blelloch scan algorithm).
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Requires intensive Inter-Lane Crossbar routing inside the SIMD accelerator, as later lanes depend on partial sums computed by earlier lanes.
+                </div>
+            </div>
+
+            <!-- ReLU Activation -->
+            <div class="workload-card">
+                <span class="category-badge">Neural Network</span>
+                <h3>ReLU Activation</h3>
+                <div class="formula-block">
+                    f(x) = max(0, x)
+                </div>
+                <div class="desc-text">
+                    Rectified Linear Unit. A non-linear activation function that zeros out any negative inputs and passes positive inputs linearly.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Zero overhead execution. Translated by the ISA into a single branchless SIMD vector-max (`vmax.vv`) instruction against a zero-register.
+                </div>
+            </div>
+
+            <!-- Softmax Layer -->
+            <div class="workload-card">
+                <span class="category-badge">Neural Network</span>
+                <h3>Softmax Layer</h3>
+                <div class="formula-block">
+                    S(x_i) = e^(x_i) / Σ e^(x_j)<br>
+                    (Usually implemented as e^(x_i - max(X)))
+                </div>
+                <div class="desc-text">
+                    Converts an array of raw logic scores (logits) into a normalized probability distribution where all elements sum up to 1.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Multi-pass execution. Requires finding the max value, utilizing the Special Function Unit (SFU) for exponentials, calculating a reduction sum, and dividing.
+                </div>
+            </div>
+
+            <!-- Batch Normalization -->
+            <div class="workload-card">
+                <span class="category-badge">Neural Network</span>
+                <h3>Batch Normalization</h3>
+                <div class="formula-block">
+                    y = γ × (x - μ) / √(σ² + ε) + β
+                </div>
+                <div class="desc-text">
+                    Normalizes the inputs of a layer across a batch to maintain zero mean and unit variance, speeding up convergence in deep networks.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Requires the SFU for inverse square root approximation (`vfrsqrt7`). Heavily uses local scratchpad memory for intermediate variance storage.
+                </div>
+            </div>
+
+            <!-- 1D Convolution -->
+            <div class="workload-card">
+                <span class="category-badge">Neural Network</span>
+                <h3>1D Convolution</h3>
+                <div class="formula-block">
+                    Y[i] = Σ (X[i+k] × W[k])<br>
+                    for k = 0 to FilterSize
+                </div>
+                <div class="desc-text">
+                    Slides a kernel/filter across a 1D sequence (e.g., audio or time-series data) to extract local features.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Relies on overlapping data fetching. Optimized using specialized slide/shift vector instructions or local cache pipelining to avoid redundant memory reads.
+                </div>
+            </div>
+
+            <!-- Crypto Hashing -->
+            <div class="workload-card">
+                <span class="category-badge">Logic & Stress</span>
+                <h3>Crypto Hashing (SHA/MD)</h3>
+                <div class="formula-block">
+                    H(x) = (H(x) ≪ k) ⊕ f(x,y,z)<br>
+                    Highly dense iterative loops
+                </div>
+                <div class="desc-text">
+                    Cryptographic functions heavily utilizing bitwise shifts, XORs, and modular addition to scramble data deterministically.
+                </div>
+                <div class="hardware-notes">
+                    <strong>Hardware Profile:</strong> Extreme Integer Compute density. Often triggers Thermal Throttling in the PMU as the Integer ALUs run at 100% utilization without waiting for memory.
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>
